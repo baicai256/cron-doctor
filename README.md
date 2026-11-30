@@ -62,6 +62,12 @@ cron-doctor path/to/workflows --format text
 
 # JSON 输出，便于接入其他工具
 cron-doctor --format json --fail-on warn
+
+# 只看警告和错误，忽略提示类噪音
+cron-doctor --min-level warn
+
+# 排除不需要检查的文件（可重复）
+cron-doctor --exclude 'release-*.yml' --exclude 'docs/**'
 ```
 
 ### 输出示例
@@ -77,6 +83,17 @@ cron-doctor --format json --fail-on warn
 ```
 
 ### 作为 CI 门禁
+
+最省事的方式是直接引用本仓库的 composite Action：
+
+```yaml
+- uses: actions/checkout@v4
+- uses: baicai256/cron-doctor@main
+  with:
+    fail-on: warn
+```
+
+也可以自己装：
 
 ```yaml
 - name: 定时任务体检

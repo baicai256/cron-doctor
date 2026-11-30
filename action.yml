@@ -1,0 +1,36 @@
+name: cron-doctor
+description: 体检 GitHub Actions 定时任务的常见坑（延迟、60 天停用、并发、凭证丢失）
+
+inputs:
+  paths:
+    description: 要检查的目录或文件，可用空格分隔多个
+    required: false
+    default: .github/workflows
+  fail-on:
+    description: 出现哪个级别时让步骤失败（error / warn / never）
+    required: false
+    default: error
+  min-level:
+    description: 只显示不低于该级别的问题（info / warn / error）
+    required: false
+    default: info
+
+runs:
+  using: composite
+  steps:
+    - name: 安装依赖
+      shell: bash
+      run: pip install --quiet "PyYAML>=6.0"
+
+    - name: 体检定时任务
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MIN_LEVEL: ${{ inputs.min-level }}
+      run: |
+        python -m cron_doctor \
+          $INPUT_PATHS \
+          --fail-on "$INPUT_FAIL_ON" \
+          --min-level "$INPUT_MIN_LEVEL"

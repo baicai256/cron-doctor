@@ -2,6 +2,15 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0] - 2026-11-30
+
+### 新增
+
+- `--min-level info|warn|error`：只显示不低于指定级别的问题，减少噪音
+- `--exclude GLOB`：排除指定文件，可重复传入
+- `action.yml`：可以作为 composite Action 直接在 workflow 里引用
+- 5 个新测试（总计 21 个）
+
 ## [0.1.0] - 2026-11-30
 
 ### 新增

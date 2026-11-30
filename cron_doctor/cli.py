@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import sys
 from pathlib import Path
@@ -14,7 +15,16 @@ SYMBOL = {ERROR: "✖", WARN: "▲", INFO: "·"}
 LEVEL_ORDER = {ERROR: 0, WARN: 1, INFO: 2}
 
 
-def _collect(targets: list[Path]) -> tuple[list[Issue], list[Path]]:
+def filter_issues(issues: list[Issue], min_level: str) -> list[Issue]:
+    """只保留不低于指定级别的问题。"""
+    threshold = LEVEL_ORDER[min_level]
+    return [i for i in issues if LEVEL_ORDER[i.level] <= threshold]
+
+
+def _collect(
+    targets: list[Path], excludes: list[str] | None = None
+) -> tuple[list[Issue], list[Path]]:
+    patterns = excludes or []
     files: list[Path] = []
     for target in targets:
         if target.is_dir():
@@ -22,6 +32,12 @@ def _collect(targets: list[Path]) -> tuple[list[Issue], list[Path]]:
             files.extend(sorted(target.glob("*.yaml")))
         elif target.is_file():
             files.append(target)
+
+    if patterns:
+        files = [
+            f for f in files
+            if not any(fnmatch.fnmatch(str(f), p) or fnmatch.fnmatch(f.name, p) for p in patterns)
+        ]
 
     issues: list[Issue] = []
     for path in files:
@@ -67,6 +83,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--format", choices=["text", "json"], default="text", help="输出格式")
     parser.add_argument(
+        "--min-level",
+        choices=["info", "warn", "error"],
+        default="info",
+        help="只显示不低于该级别的问题，默认 info",
+    )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help="排除匹配的文件名（可重复），如 --exclude 'release-*.yml'",
+    )
+    parser.add_argument(
         "--fail-on",
         choices=["error", "warn", "never"],
         default="error",
@@ -78,7 +107,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    issues, files = _collect(args.paths)
+    issues, files = _collect(args.paths, args.exclude)
+    issues = filter_issues(issues, args.min_level)
 
     if args.format == "json":
         payload = {

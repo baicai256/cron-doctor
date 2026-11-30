@@ -33,3 +33,14 @@ jobs:
 
       - name: 自检（用自己的规则检查自己）
         run: python -m cron_doctor .github/workflows --fail-on error
+
+  action-selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 以 Action 方式调用自己
+        uses: ./
+        with:
+          fail-on: error
