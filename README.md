@@ -133,6 +133,10 @@ cron_doctor/
 tests/        单元测试
 ```
 
+## 项目报告
+
+设计动机、问题分析、实现与验证记录见 [docs/REPORT.md](docs/REPORT.md)。
+
 ## 更新日志
 
 见 [CHANGELOG.md](CHANGELOG.md)。

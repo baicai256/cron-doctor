@@ -10,6 +10,7 @@
 - `--exclude GLOB`：排除指定文件，可重复传入
 - `action.yml`：可以作为 composite Action 直接在 workflow 里引用
 - 5 个新测试（总计 21 个）
+- 新增 `docs/REPORT.md` 项目报告
 
 ## [0.1.0] - 2026-11-30
 
