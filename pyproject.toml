@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cron-doctor"
+version = "0.1.0"
+description = "体检 GitHub Actions 定时任务的常见坑：延迟、被停用、并发与凭证丢失"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "baicai256" }]
+keywords = ["github-actions", "cron", "scheduler", "lint", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.urls]
+Homepage = "https://github.com/baicai256/cron-doctor"
+Issues = "https://github.com/baicai256/cron-doctor/issues"
+
+[project.scripts]
+cron-doctor = "cron_doctor.cli:main"
+
+[tool.setuptools]
+packages = ["cron_doctor"]
